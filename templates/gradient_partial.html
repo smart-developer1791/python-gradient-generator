@@ -1,0 +1,59 @@
+<!-- This partial contains the gradient preview + controls. HTMX injects it. -->
+<div class="flex flex-col gap-6">
+  <!-- Gradient preview box (style updated by server) -->
+  <div class="gradient-preview" style="background: {{ css }};">
+    <div class="h-full flex items-center justify-center">
+      <div class="text-white text-center">
+        <div class="text-2xl font-semibold drop-shadow">Random Gradient</div>
+        <div class="text-sm mt-1 opacity-90">{{ css }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls: show both hex colors and copy buttons -->
+  <div class="flex flex-wrap items-center gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded chip" style="background: {{ c1 }};"></div>
+      <div class="text-sm font-mono">{{ c1 }}</div>
+      <button
+        class="ml-2 px-3 py-1 rounded bg-gray-800 text-white text-sm"
+        data-copy="{{ c1 }}"
+      >
+        Copy
+      </button>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded chip" style="background: {{ c2 }};"></div>
+      <div class="text-sm font-mono">{{ c2 }}</div>
+      <button
+        class="ml-2 px-3 py-1 rounded bg-gray-800 text-white text-sm"
+        data-copy="{{ c2 }}"
+      >
+        Copy
+      </button>
+    </div>
+
+    <!-- Copy CSS button -->
+    <div class="ml-auto">
+      <button
+        class="px-4 py-2 rounded bg-indigo-600 text-white shadow"
+        data-copy="background: {{ css }};"
+      >
+        Copy CSS
+      </button>
+    </div>
+  </div>
+
+  <!-- Generate button -->
+  <div class="text-center">
+    <button
+      class="px-6 py-3 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-semibold shadow"
+      hx-get="/gradient"
+      hx-target="#gradient-container"
+      hx-swap="innerHTML"
+    >
+      Generate New Gradient
+    </button>
+  </div>
+</div>

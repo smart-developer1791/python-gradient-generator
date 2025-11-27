@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Python Gradient Generator</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX CDN -->
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+
+    <style>
+      /* subtle page background */
+      body {
+        background: linear-gradient(180deg, #f8fafc, #eef2ff);
+      }
+
+      /* animated gradient preview (soft crossfade) */
+      .gradient-preview {
+        min-height: 240px;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+        transition: background 600ms ease;
+        overflow: hidden;
+      }
+
+      /* small transition for the color chips */
+      .chip {
+        transition: transform 160ms ease;
+      }
+      .chip:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-3xl">
+      <header class="text-center mb-8">
+        <h1 class="text-4xl font-extrabold">Python Gradient Generator</h1>
+        <p class="mt-2 text-sm text-gray-600">
+          Generate beautiful random gradients. Copy colors or CSS with one
+          click.
+        </p>
+      </header>
+
+      <!-- Container that HTMX will swap into -->
+      <main>
+        <div
+          id="gradient-container"
+          hx-get="/gradient"
+          hx-trigger="load, refreshGradient"
+          hx-target="#gradient-container"
+          hx-swap="innerHTML"
+        >
+          <!-- initial partial will be injected here by HTMX -->
+        </div>
+      </main>
+
+      <footer class="mt-6 text-center text-xs text-gray-500">
+        Built with FastAPI • HTMX • Tailwind
+      </footer>
+    </div>
+
+    <script>
+      // Copy helper - copies text to clipboard and shows a tiny toast
+      async function copyToClipboard(text, el) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(el, "Copied!");
+        } catch (e) {
+          showToast(el, "Copy failed");
+        }
+      }
+
+      // Tiny toast anchored to button element
+      function showToast(el, msg) {
+        const tip = document.createElement("div");
+        tip.textContent = msg;
+        tip.className =
+          "absolute -translate-y-10 bg-black/80 text-white text-xs rounded px-2 py-1";
+        tip.style.left = "50%";
+        tip.style.transform = "translateX(-50%)";
+        el.style.position = "relative";
+        el.appendChild(tip);
+        setTimeout(() => tip.remove(), 900);
+      }
+
+      // Spacebar -> refresh gradient (works when focus not on input)
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.code === "Space" &&
+          !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
+        ) {
+          e.preventDefault();
+          htmx.trigger("#gradient-container", "refreshGradient");
+        }
+      });
+
+      // Delegate copy button clicks from dynamic content
+      document.body.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-copy]");
+        if (!btn) return;
+        const payload = btn.getAttribute("data-copy");
+        copyToClipboard(payload, btn);
+      });
+    </script>
+  </body>
+</html>
